@@ -1,0 +1,47 @@
+/* ==========================================================================
+   17. RESPONSIVE, INPUT-TYPE & ACCESSIBILITY OVERRIDES
+   ========================================================================== */
+
+/* Phones: compact spacing while keeping centered middle popups */
+@media (max-width:640px) {
+  .mf.stack { flex-direction: column-reverse; }
+  .g2 { grid-template-columns: 1fr; }
+  .list { max-height: 30vh; }
+  .bar .btn { min-width: 0; padding: 0 18px; }
+  .pill { max-width: 52vw; }
+  .conn { flex-wrap: wrap; }
+}
+
+/* Small phones */
+@media (max-width:380px) {
+  .wrap { padding: 0 12px; }
+  .hd h1 .t-main { font-size: 18px; }
+  .pk { font-size: 14px; }
+  .pk .ic { width: 40px; height: 40px; padding: 9px; }
+  .pk small { font-size: 10.5px; }
+  .bar { padding-left: 12px; padding-right: 12px; }
+}
+
+/* Touch screens: no drop zone, bigger tabs */
+@media (hover:none) and (pointer:coarse) {
+  .drop { display: none; }
+  .vt { min-height: 44px; }
+}
+
+/* Desktop (mouse): thin scrollbars; touch devices keep them hidden */
+@media (hover:hover) and (pointer:fine) {
+  html, .mb, .rows, .list { scrollbar-width: thin; scrollbar-color: var(--s4) transparent; }
+  ::-webkit-scrollbar { display: block; width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--s4); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion:reduce) {
+  *, ::before, ::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .spin { animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
+  .prog-ring::after { animation: none !important; }
+}

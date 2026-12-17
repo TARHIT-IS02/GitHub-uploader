@@ -1,0 +1,28 @@
+/* ==========================================================================
+   1. DESIGN TOKENS
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #0f1112;
+  --s1: #16191a;
+  --s2: #1d2123;
+  --s3: #262b2d;
+  --s4: #33393c;
+  --line: #2b3033;
+  --line2: #3c4346;
+  --t1: #f3f5f5;
+  --t2: #aab2b5;
+  --t3: #7a8387;
+  --accent: #5eead4;
+  --accent2: #2dd4bf;
+  --accent-bg: rgba(94, 234, 212, .12);
+  --accent-ring: rgba(94, 234, 212, .28);
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, .12);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, .12);
+  --r: 20px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}

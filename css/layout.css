@@ -1,0 +1,134 @@
+/* ==========================================================================
+   4. HEADER
+   ========================================================================== */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(15, 17, 18, .78);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border-bottom: 1px solid var(--line);
+  padding-top: var(--safe-t);
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+.hd { display: flex; align-items: center; gap: 8px; height: 60px; }
+.logo { display: block; width: 26px; height: 28px; min-width: 26px; flex: 0 0 26px; }
+.hd h1 { margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1; overflow: hidden; }
+.hd h1 .t-main { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--t1); white-space: nowrap; }
+.hd h1 .t-sub { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-top: 4px; white-space: nowrap; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 46vw;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--s2);
+  border: 1px solid var(--line2);
+  color: var(--t2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.pill .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--t3); flex: 0 0 8px; }
+.pill.on { color: var(--t1); border-color: var(--accent-ring); }
+.pill.on .dot { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .18); }
+
+.hd-av {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--s3);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+  animation: avin .35s var(--ease) both;
+}
+@keyframes avin { from { opacity: 0; transform: scale(.6); } }
+
+/* ==========================================================================
+   5. PAGE LAYOUT & CARDS
+   ========================================================================== */
+main { flex: 1 0 auto; width: 100%; }
+.card {
+  contain: layout style;
+  background: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, .8);
+}
+.card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 750; letter-spacing: -.01em; }
+.card .sub { margin: 0 0 18px; color: var(--t3); font-size: 13.5px; }
+
+/* ==========================================================================
+   6. STEPPER
+   ========================================================================== */
+.stepper {
+  display: flex;
+  align-items: center;
+  background: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 14px;
+  margin: 14px 0;
+}
+.st { display: flex; align-items: center; gap: 8px; color: var(--t3); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.st .n {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--s2);
+  border: 1px solid var(--line2);
+  font-size: 12px;
+  transition: background-color .25s, color .25s, border-color .25s;
+}
+.st.active { color: var(--accent); }
+.st.active .n { background: var(--accent); color: #06201c; border-color: var(--accent); }
+.st.done { color: var(--t2); }
+.st.done .n { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+.st span { display: none; }
+.st.active span, .st.done span { display: inline; }
+.ln { flex: 1; height: 2px; background: var(--line); margin: 0 10px; border-radius: 2px; min-width: 8px; transition: background-color .25s; }
+.ln.done { background: var(--accent); }
+
+/* ==========================================================================
+   7. CONNECTION CARD & ACTION BAR
+   ========================================================================== */
+.conn { display: flex; align-items: center; gap: 14px; }
+.conn .gh { color: #000; background: var(--accent); width: 48px; height: 48px; padding: 5px; border-radius: 14px; }
+.conn .meta { flex: 1; min-width: 0; }
+.conn .meta b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--s3); color: var(--t2); font-size: 12px; font-weight: 600; max-width: 100%; }
+.tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.conn-actions { display: flex; gap: 8px; margin-top: 14px; }
+.conn-actions .btn { flex: 1; }
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 25;
+  flex: 0 0 auto;
+  display: none;
+  padding: 10px 16px calc(10px + var(--safe-b));
+  background: #101314;
+  border-top: 1px solid var(--line);
+}
+.bar.show { display: block; animation: barin .3s var(--ease); }
+@keyframes barin { from { transform: translateY(100%); } }
+.bar-in { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.bar-info { flex: 1; min-width: 0; line-height: 1.25; }
+.bar-info b { display: block; font-size: 15px; }
+.bar-info small { color: var(--t3); font-size: 12.5px; }
+.bar .btn { flex: 0 0 auto; min-width: 150px; }

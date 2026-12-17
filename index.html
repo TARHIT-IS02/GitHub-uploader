@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; connect-src 'self' https://api.github.com https://*.actions.githubusercontent.com https://*.blob.core.windows.net https://github.com https://objects.githubusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self' blob:; media-src blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1112">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://api.github.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preload" href="assets/svg/icons.svg?v=20261217c" as="fetch" crossorigin>
+<title>GitHub Uploader — Push Files, Folders &amp; ZIPs</title>
+<meta name="description" content="Push files, folders and ZIPs to GitHub from your browser.">
+
+<!-- Manifest & Icons -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon/favicon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png">
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/forms.css">
+<link rel="stylesheet" href="css/modals.css">
+<link rel="stylesheet" href="css/manager.css">
+<link rel="stylesheet" href="css/apk.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <img class="logo" src="assets/svg/brand-logo.svg" width="26" height="28" alt="GitHub Uploader logo">
+    <h1 aria-label="GitHub Uploader"><span class="t-main">GitHub</span><span class="t-sub">Uploader</span></h1>
+    <button id="pillConn" class="pill" type="button" aria-label="Account and connection">
+      <div class="pill-stack">
+        <span class="txt" id="pillText">Not connected</span>
+        <span class="pill-sub"><span class="dot"></span><span id="pillSub">offline</span></span>
+      </div>
+    </button>
+    <img id="hdAv" class="hd-av hidden" alt="GitHub profile" width="38" height="38" referrerpolicy="no-referrer" decoding="async">
+    <button id="btnSettings" class="ibtn" type="button" aria-label="Menu &amp; Settings"><svg class="ic" viewBox="0 0 24 24"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- PAGE 1: HOME (Connect, Repo & Files Upload) -->
+  <div id="viewHome">
+    <div class="stepper">
+      <div class="st" data-s="1"><div class="n">1</div><span>Connect</span></div><div class="ln"></div>
+      <div class="st" data-s="2"><div class="n">2</div><span>Select</span></div><div class="ln"></div>
+      <div class="st" data-s="3"><div class="n">3</div><span>Review</span></div><div class="ln"></div>
+      <div class="st" data-s="4"><div class="n">4</div><span>Push</span></div>
+    </div>
+
+    <!-- Connection & Repository Card -->
+    <section class="card">
+      <div id="connEmpty" class="hero-brand">
+        <div class="hero-emblem">
+          <img src="assets/svg/brand-logo.svg" width="42" height="44" alt="GitHub Uploader">
+          <span class="hero-gh-badge" aria-hidden="true"><svg class="ic fill" viewBox="0 0 24 24"><use href="#i-github"/></svg></span>
+        </div>
+        <h2 class="hero-title">GitHub Uploader</h2>
+        <p class="hero-sub">Push files, folders, ZIPs, build Android APKs &amp; publish sites from your browser.</p>
+        <div class="hero-btns">
+          <button id="btnConnect" class="btn primary block" type="button"><svg class="ic fill" viewBox="0 0 24 24"><use href="#i-github"/></svg>Connect to GitHub</button>
+          <button id="btnNewEmpty" class="btn ghost block" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Create new repository</button>
+        </div>
+      </div>
+
+      <div id="connDone" class="hidden">
+        <div class="conn">
+          <svg class="ic fill gh" viewBox="0 0 24 24"><use href="#i-github"/></svg>
+          <div class="meta">
+            <a id="cRepoLink" class="repo-link" href="#" target="_blank" rel="noopener noreferrer" title="Open repository on GitHub">
+              <span id="cName">—</span>
+              <svg class="ic sm" viewBox="0 0 24 24"><use href="#i-ext"/></svg>
+            </a>
+            <div class="tags">
+              <span class="tag"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-branch"/></svg><span id="cBranch">main</span></span>
+              <span class="tag"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-folder"/></svg><span id="cPath">/ (root)</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="conn-actions">
+          <button id="btnEdit" class="btn ghost sm" type="button" aria-expanded="false" aria-controls="quickRepoDrop"><span>Switch repo</span><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+          <button id="btnManage" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-repo"/></svg>Manage</button>
+          <button id="btnDisc" class="btn danger sm" type="button">Disconnect</button>
+        </div>
+        <div id="quickRepoDrop" class="qrepo hidden">
+          <input id="qRepoSearch" class="inp qrepo-search" type="search" placeholder="Filter repositories…" autocomplete="off" aria-label="Filter repositories">
+          <div id="qRepoList" class="qrepo-list" role="listbox" aria-label="Repositories"></div>
+          <button id="btnRepoAdv" class="qrepo-adv" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-gear"/></svg><span>Branch &amp; folder options…</span></button>
+        </div>
+        <button id="btnNewRepo" class="btn primary block" type="button" style="margin-top:10px"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Create repository</button>
+      </div>
+    </section>
+
+    <!-- Files Upload -->
+    <div id="viewUpload" class="hidden">
+      <section class="card">
+        <h2>Files Upload</h2>
+        <p class="sub">Folders and ZIPs keep their structure.</p>
+        <div class="pick">
+          <button class="pk" id="pkFile" type="button"><svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg>File<small>one or many</small></button>
+          <button class="pk" id="pkFolder" type="button"><svg class="ic" viewBox="0 0 24 24"><use href="#i-folder"/></svg>Folder<small>whole folders</small></button>
+          <button class="pk" id="pkZip" type="button"><svg class="ic" viewBox="0 0 24 24"><use href="#i-archive"/></svg>ZIP<small>opens itself</small></button>
+        </div>
+        <div id="drop" class="drop"><svg class="ic" viewBox="0 0 24 24"><use href="#i-cloud"/></svg><b>Drop files here</b>or use the boxes above</div>
+        <div id="busy" class="busy hidden" role="status"><div class="busy-top"><svg class="ic spin" viewBox="0 0 24 24"><use href="#i-spinner"/></svg><span id="busyTxt">Processing…</span><em id="busyPct"></em></div><div class="bprog" id="busyBar"><i id="busyFill"></i></div></div>
+        <input type="file" id="inFile" class="hidden" multiple>
+        <input type="file" id="inFolder" class="hidden" webkitdirectory directory multiple>
+        <input type="file" id="inZip" class="hidden" accept=".zip,application/zip,application/x-zip-compressed" multiple>
+      </section>
+
+      <!-- Selected Files -->
+      <section class="card hidden" id="cardSel">
+        <div class="sel-head">
+          <div><h2>Ready to upload</h2><small id="selMeta">0 files</small></div>
+          <button id="btnClear" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg>Clear</button>
+        </div>
+        <div id="selSources" class="srcs" aria-label="Upload sources and structure options"></div>
+        <div id="selTreeNav" class="tree-nav" aria-label="Selected folder navigation"></div>
+        <div id="selRows" class="rows"></div>
+      </section>
+    </div>
+    <div class="page-credits">
+      <button class="credits-card js-open-credits" type="button">
+        <span class="credits-card-ic"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-info"/></svg></span>
+        <span class="credits-card-txt"><b>Credits &amp; Info</b><small>About GitHub Uploader &amp; developer</small></span>
+        <svg class="ic sm credits-card-arr" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: APK BUILD -->
+  <div id="viewApk" class="hidden" style="margin-top:14px">
+    <section class="card">
+      <div class="apk-head">
+        <span class="apk-pill"><svg class="ic sm" viewBox="0 0 1200 1200" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M300 100 H730 Q750 100 765 115 L985 335 Q1000 350 1000 370 V1000 A100 100 0 0 1 900 1100 H300 A100 100 0 0 1 200 1000 V900 A100 100 0 0 1 100 800 V550 A100 100 0 0 1 200 450 V200 A100 100 0 0 1 300 100 Z M300 200 H700 V350 A50 50 0 0 0 750 400 H900 V450 H300 Z M300 900 H900 V1000 H300 Z M200 800 L267 550 H333 L400 800 H347 L334 750 H265 L253 800 Z M300 617 L321 700 H278 Z M450 550 H525 A75 75 0 0 1 525 700 H500 V800 H450 Z M500 600 H525 A25 25 0 0 1 525 650 H500 Z M650 550 H700 V643 L748 550 H803 L738 675 L803 800 H747 L700 706 V800 H650 Z"/></svg>APK Build</span>
+      </div>
+
+      <div id="apkModes" class="apk-modes" role="group" aria-label="APK Build mode">
+        <button class="pk apk-mode on" data-apk-mode="auto" type="button" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-auto"/></svg>Auto<small>default workflow</small></button>
+        <button class="pk apk-mode" data-apk-mode="file" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg>File<small>custom YAML</small></button>
+        <button class="pk apk-mode" data-apk-mode="zip" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-archive"/></svg>ZIP<small>push to root</small></button>
+      </div>
+
+      <div id="apkAutoPane">
+        <div class="apk-info-box">
+          <svg class="ic sm" viewBox="0 0 24 24"><use href="#i-info"/></svg>
+          <span><b>Info:</b> Auto mode creates <code>.github/workflows/android-build.yml</code> with the Universal Android Debug APK Build workflow and triggers GitHub Actions on push.</span>
+        </div>
+      </div>
+
+      <div id="apkFilePane" class="apk-box hidden">
+        <div class="fld">
+          <label class="lbl" for="apkFilePath">Workflow / File path</label>
+          <input id="apkFilePath" class="inp" placeholder=".github/workflows/android-build.yml" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="fld" style="margin-bottom:8px">
+          <label class="lbl" for="apkFileBody">YAML / File content</label>
+          <textarea id="apkFileBody" class="inp apk-code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        </div>
+        <div class="ed-bar">
+          <button id="btnApkClearFile" class="btn ghost sm" type="button">Clear</button>
+          <button id="btnApkDefault" class="btn ghost sm" type="button">Load default YAML</button>
+          <button id="btnApkPaste" class="btn ghost sm" type="button">Paste</button>
+        </div>
+      </div>
+
+      <div id="apkZipPane" class="hidden">
+        <div id="apkZipDrop" class="drop" style="margin-top:0;margin-bottom:14px">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-archive"/></svg>
+          <b>Drop Android project or workflow ZIP</b>
+          <span>Extracts directly to the repository root</span>
+          <div style="margin-top:12px">
+            <button id="apkZipPick" class="btn ghost sm" type="button" style="pointer-events:auto">Choose ZIP file</button>
+          </div>
+        </div>
+        <input type="file" id="inApkZip" class="hidden" accept=".zip,application/zip,application/x-zip-compressed">
+        <div id="apkZipInfo" class="apk-box hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
+            <b id="apkZipName" style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</b>
+            <button id="btnApkClearZip" class="ibtn bare" type="button" aria-label="Remove ZIP"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+          </div>
+          <div id="apkZipMeta" style="font-size:12.5px;color:var(--t3)">0 files</div>
+        </div>
+      </div>
+
+      <div class="apk-push-wrap">
+        <button id="btnApkPush" class="btn primary apk-push-btn" type="button"><svg class="ic fill sm" viewBox="0 0 24 24"><use href="#i-push"/></svg><span>Push to the Repo</span></button>
+      </div>
+    </section>
+
+    <section id="apkMonitorCard" class="card hidden" aria-live="polite">
+      <div class="mon-head">
+        <div class="mon-head-l">
+          <span class="apk-pill"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-auto"/></svg>Build Activity</span>
+          <span id="apkRunBadge" class="pages-badge">Idle</span>
+        </div>
+        <div class="mon-head-r">
+          <span id="apkRunTimer" class="mon-timer hidden">0s</span>
+          <button id="btnApkRefresh" class="ibtn" type="button" aria-label="Refresh build status"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button>
+          <button id="btnApkCollapse" class="ibtn mon-chev" type="button" aria-expanded="true" aria-controls="apkMonitorBody" aria-label="Hide build details"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+        </div>
+      </div>
+
+      <div id="apkMonitorBody">
+        <div id="apkRunSummary" class="mon-meta hidden">
+          <span id="apkRunTitle" class="mon-title">—</span>
+          <span id="apkRunSub" class="mon-sub">—</span>
+        </div>
+
+        <div id="apkRunPickWrap" class="fld hidden" style="margin-bottom:12px">
+          <label class="lbl" for="apkRunSelect">Recent workflow runs</label>
+          <select id="apkRunSelect" class="inp"></select>
+        </div>
+
+        <div id="apkStepsList" class="mon-steps"></div>
+
+        <div id="apkSuccessBox" class="mon-result ok hidden">
+          <div class="mon-res-top">
+            <span class="mon-res-ic ok"><svg class="ic" viewBox="0 0 24 24"><use href="#i-checkc"/></svg></span>
+            <div class="mon-res-txt">
+              <b>APK Build Complete</b>
+              <small id="apkArtifactMeta">Ready to download</small>
+            </div>
+          </div>
+          <div class="mon-res-actions">
+            <button id="btnApkDownload" class="btn primary sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Download Debug APK</span></button>
+            <button id="btnApkDownloadRawOk" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Raw Log</span></button>
+            <a id="btnApkOpenRun" class="btn ghost sm" href="#" target="_blank" rel="noopener noreferrer"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-ext"/></svg>Actions</a>
+          </div>
+        </div>
+
+        <div id="apkFailBox" class="mon-result err hidden">
+          <div class="mon-res-top">
+            <span class="mon-res-ic err"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg></span>
+            <div class="mon-res-txt">
+              <b>APK Build Failed</b>
+              <small id="apkFailMeta">Download the raw log to inspect what went wrong.</small>
+            </div>
+          </div>
+          <div class="mon-res-actions">
+            <button id="btnApkDownloadLog" class="btn danger sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Download Raw Log</span></button>
+            <a id="btnApkOpenFailRun" class="btn ghost sm" href="#" target="_blank" rel="noopener noreferrer"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-ext"/></svg>Actions</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="page-credits">
+      <button class="credits-card js-open-credits" type="button">
+        <span class="credits-card-ic"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-info"/></svg></span>
+        <span class="credits-card-txt"><b>Credits &amp; Info</b><small>About GitHub Uploader &amp; developer</small></span>
+        <svg class="ic sm credits-card-arr" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- PAGE 3: GITHUB PAGES (Website Publish) -->
+  <div id="viewPages" class="hidden" style="margin-top:14px">
+    <section class="card">
+      <div class="pages-head">
+        <div class="pages-head-l">
+          <span class="apk-pill"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-globe"/></svg>GitHub Pages</span>
+        </div>
+        <button id="btnPagesRefresh" class="ibtn" type="button" aria-label="Refresh Pages status"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button>
+      </div>
+
+      <div id="pagesEmpty" class="hero-brand" style="padding:18px 8px 10px">
+        <p class="hero-sub" style="margin-bottom:16px">Connect to GitHub and select a repository to publish your static website on GitHub Pages.</p>
+        <button id="btnPagesConnect" class="btn primary" type="button"><svg class="ic fill" viewBox="0 0 24 24"><use href="#i-github"/></svg>Connect to GitHub</button>
+      </div>
+
+      <div id="pagesContent" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px">
+          <b id="pagesRepoName" style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</b>
+          <span id="pagesStatusBadge" class="pages-badge">Not published</span>
+        </div>
+
+        <div class="g2">
+          <div class="fld">
+            <label class="lbl" for="pagesBranch">Source branch</label>
+            <select id="pagesBranch" class="inp"></select>
+          </div>
+          <div class="fld">
+            <label class="lbl" for="pagesFolder">Source folder</label>
+            <select id="pagesFolder" class="inp">
+              <option value="/">/ (root)</option>
+              <option value="/docs">/docs</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btnPagesPublish" class="btn primary apk-push-btn" type="button">
+          <svg class="ic sm" viewBox="0 0 24 24"><use href="#i-globe"/></svg>
+          <span id="btnPagesPublishTxt">Publish to GitHub Pages</span>
+        </button>
+
+        <div id="pagesUrlBox" class="pages-url-card hidden">
+          <div class="pages-url-label">Live Website URL</div>
+          <div id="pagesLiveUrlTxt" class="pages-url-txt">—</div>
+          <div class="pages-url-actions">
+            <a id="btnPagesOpen" class="btn primary sm" href="#" target="_blank" rel="noopener noreferrer"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-ext"/></svg>Open Site</a>
+            <button id="btnPagesCopy" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-copy"/></svg>Copy Link</button>
+          </div>
+        </div>
+
+        <div id="pagesBuildBox" class="mon-card hidden" aria-live="polite">
+          <div class="mon-head" style="margin-bottom:10px">
+            <div class="mon-head-l">
+              <b style="font-size:13.5px">Build Process</b>
+              <span id="pagesBuildBadge" class="pages-badge">Idle</span>
+            </div>
+            <div class="mon-head-r">
+              <span id="pagesBuildTimer" class="mon-timer hidden">0s</span>
+              <button id="btnPagesCollapse" class="ibtn mon-chev" type="button" aria-expanded="true" aria-controls="pagesBuildBody" aria-label="Hide build process"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+            </div>
+          </div>
+          <div id="pagesBuildBody">
+            <div id="pagesBuildMeta" class="mon-sub" style="margin-bottom:10px"></div>
+            <div id="pagesStepsList" class="mon-steps"></div>
+            <div id="pagesBuildActions" class="mon-res-actions hidden" style="margin-top:10px">
+              <button id="btnPagesDownloadLog" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Download Raw Log</span></button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnPagesUnpublish" class="btn danger sm block hidden" type="button" style="margin-top:12px">Unpublish site</button>
+      </div>
+    </section>
+    <div class="page-credits">
+      <button class="credits-card js-open-credits" type="button">
+        <span class="credits-card-ic"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-info"/></svg></span>
+        <span class="credits-card-txt"><b>Credits &amp; Info</b><small>About GitHub Uploader &amp; developer</small></span>
+        <svg class="ic sm credits-card-arr" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- Sticky action bar -->
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="bar-info"><b id="barCount">0 files</b><small id="barSize">0 KB</small></div>
+    <button id="btnReview" class="btn primary" type="button"><svg class="ic fill sm" viewBox="0 0 24 24"><use href="#i-push"/></svg>Review &amp; Push</button>
+  </div>
+</div>
+
+<!-- Bottom Footer Navigation -->
+<nav id="bottomNav" class="bnav" aria-label="Primary navigation">
+  <div class="bnav-in" role="tablist">
+    <button class="bnav-btn on" data-nav="home" type="button" role="tab" aria-selected="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="bnav-btn" data-nav="apk" type="button" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 1200 1200" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M300 100 H730 Q750 100 765 115 L985 335 Q1000 350 1000 370 V1000 A100 100 0 0 1 900 1100 H300 A100 100 0 0 1 200 1000 V900 A100 100 0 0 1 100 800 V550 A100 100 0 0 1 200 450 V200 A100 100 0 0 1 300 100 Z M300 200 H700 V350 A50 50 0 0 0 750 400 H900 V450 H300 Z M300 900 H900 V1000 H300 Z M200 800 L267 550 H333 L400 800 H347 L334 750 H265 L253 800 Z M300 617 L321 700 H278 Z M450 550 H525 A75 75 0 0 1 525 700 H500 V800 H450 Z M500 600 H525 A25 25 0 0 1 525 650 H500 Z M650 550 H700 V643 L748 550 H803 L738 675 L803 800 H747 L700 706 V800 H650 Z"/></svg><span>APK Build</span></button>
+    <button class="bnav-btn" data-nav="pages" type="button" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span>Pages</span></button>
+  </div>
+</nav>
+
+<div id="toasts" aria-live="polite"></div>
+
+<!-- MODAL: accounts (add account / switch account) -->
+<div class="ov" id="mAcct" role="dialog" aria-modal="true" aria-labelledby="tAcct">
+  <div class="md">
+    <div class="mh"><h3 id="tAcct"><svg class="ic" viewBox="0 0 24 24"><use href="#i-lock"/></svg><span id="tAcctTxt">Add GitHub account</span></h3>
+      <button class="ibtn bare" data-close="mAcct" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div id="acctEmptyC" class="notice err hidden" role="alert"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg><div><b>No other account saved yet</b><span>There is nothing to switch to. Add another GitHub account below and it will appear here.</span></div></div>
+      <div id="acctListC" class="hidden"><p class="sec">Saved accounts</p><div class="acl"></div><div class="hint" style="margin:-2px 0 18px">Tap Switch to work with one of them. Or add a new account below.</div></div>
+      <p class="sec"><i>1</i>Get your GitHub key</p>
+      <div class="auth-g" style="grid-template-columns:1fr">
+        <a class="btn primary" href="https://github.com/settings/tokens/new?scopes=repo,delete_repo,workflow&amp;description=GitHub%20Uploader" target="_blank" rel="noopener noreferrer"><svg class="ic fill" viewBox="0 0 24 24"><use href="#i-github"/></svg>Open GitHub &amp; create key</a>
+      </div>
+      <div class="hint" style="margin:8px 0 18px">Sign in on GitHub, scroll down and press <b>Generate token</b>, then copy the key (it starts with <b>ghp_</b>). The repo, delete_repo and workflow boxes are already ticked for you.</div>
+
+      <p class="sec"><i>2</i>Paste the key here</p>
+      <div class="fld">
+        <div class="pw"><input type="password" id="inToken" class="inp" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Personal access token">
+          <button id="btnEye" type="button" aria-label="Show token"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button></div>
+        <div class="hint">Then tap “Verify &amp; add account”.</div>
+      </div>
+      <label class="switch" style="margin-top:0"><input type="checkbox" id="chkRemember" checked><span><b>Remember on this device</b><em>Keeps your token in this browser so you stay connected. Anyone using this device/browser profile could read it — turn this off on shared computers.</em></span></label>
+    </div>
+    <div class="mf"><button id="btnVerify" class="btn primary" type="button">Verify &amp; add account</button></div>
+  </div>
+</div>
+
+<!-- MODAL: repository (choose / change repository) -->
+<div class="ov" id="mSetup" role="dialog" aria-modal="true" aria-labelledby="tSetup">
+  <div class="md">
+    <div class="mh"><h3 id="tSetup"><svg class="ic" viewBox="0 0 24 24"><use href="#i-github"/></svg>Choose repository</h3>
+      <button class="ibtn bare" data-close="mSetup" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <p class="sec">Account</p>
+      <div id="acctBox" class="acct who hidden"><img id="aAv" class="av hidden" alt="" width="42" height="42" referrerpolicy="no-referrer" decoding="async"><div><b id="aName">—</b><small id="aSub"></small></div></div>
+      <button id="btnSwitchAcct" class="btn ghost sm block" type="button" style="margin:-4px 0 18px">Switch or add account</button>
+      <p class="sec">Repository</p>
+      <div class="fld"><label class="lbl" for="inUser">Username / Org</label><input id="inUser" class="inp" placeholder="octocat" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="fld hidden" id="fldPick">
+        <label class="lbl" for="selRepo">Choose a repository</label>
+        <select id="selRepo" class="inp"></select>
+      </div>
+      <div class="fld"><label class="lbl" for="inRepo">Repository name</label><input id="inRepo" class="inp" placeholder="my-repo" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <button id="btnNewInSetup" class="btn ghost sm block" type="button" style="margin:-2px 0 14px"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Create new repository</button>
+      <details style="margin:0 0 12px"><summary class="adv"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-gear"/></svg><span>More options: branch &amp; folder</span><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-chev"/></svg></summary>
+      <div class="g2">
+        <div class="fld"><label class="lbl" for="inBranch">Branch</label><input id="inBranch" class="inp" placeholder="main" value="main" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="fld"><label class="lbl" for="inTarget">Target folder <i style="font-style:normal">(optional)</i></label><input id="inTarget" class="inp" placeholder="assets/uploads" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      </div>
+      </details>
+    </div>
+    <div class="mf stack">
+      <button id="btnTest" class="btn ghost" type="button">Test connection</button>
+      <button id="btnSave" class="btn primary" type="button">Save &amp; continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: settings -->
+<div class="ov" id="mSettings" role="dialog" aria-modal="true" aria-labelledby="tSettings">
+  <div class="md wide">
+    <div class="mh"><button class="ibtn bare" data-close="mSettings" type="button" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
+      <h3 id="tSettings">Settings</h3></div>
+    <div class="mb">
+      <p class="sec">Account</p>
+      <div class="acct who"><img id="sAv" class="av hidden" alt="" width="42" height="42" referrerpolicy="no-referrer" decoding="async"><div><b id="sName">Not signed in</b><small id="sSub">Connect to see your account</small></div></div>
+      <div class="sg">
+        <div><button id="btnSetConn" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-lock"/></svg>Change repository</button></div>
+        <div><button id="btnSetMg" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-repo"/></svg>Manage repositories &amp; files</button></div>
+        <div><button id="btnAddAcct" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Add another account</button></div>
+        <div><button id="btnSignOut" class="btn danger sm" type="button">Sign out</button></div>
+      </div>
+      <div id="acctListS" class="hidden"><p class="sec">Switch account</p><div class="acl"></div></div>
+
+      <p class="sec">Uploads</p>
+      <div class="sg">
+        <div><label class="lbl" for="setTpl">Default commit message</label><input id="setTpl" class="inp" autocomplete="off"><div class="hint">Use <code>{n}</code> for the file count, e.g. “3 files”.</div></div>
+        <label class="switch"><input type="checkbox" id="setNotify"><span><b>Notify me when an upload finishes</b><em>Shows a notification on this device when the push is done or fails. Your browser will ask for permission.</em></span></label>
+        <label class="switch"><input type="checkbox" id="setJunk"><span><b>Skip junk files</b><em>Ignores .DS_Store, Thumbs.db, desktop.ini and __MACOSX.</em></span></label>
+        <details style="margin:4px 0 10px"><summary class="adv"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-gear"/></svg><span>Advanced: new repositories &amp; README</span><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-chev"/></svg></summary><div style="margin-top:6px">
+        <label class="switch"><input type="checkbox" id="setPriv"><span><b>Private by default</b><em>For repositories you create here.</em></span></label>
+        <label class="switch"><input type="checkbox" id="setReadme"><span><b>Add a README</b><em>For repositories you create here.</em></span></label>
+        <label class="switch"><input type="checkbox" id="setReadmeUp"><span><b>Include my README in uploads</b><em>On: your saved README.md is uploaded with every push and used for new repositories, so no default README is created. A README.md in your own selection takes priority.</em></span></label>
+        <div><label class="lbl" for="setReadmeText">Custom README.md</label><textarea id="setReadmeText" class="inp" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="# My project&#10;&#10;Write your README here…"></textarea><div class="ed-bar"><button id="btnReadmeImport" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-cloud"/></svg>Import</button><button id="btnReadmeTpl" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-file"/></svg>Choose template</button><button id="btnReadmeClear" class="btn danger sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg>Clear</button></div><input type="file" id="inReadmeFile" class="hidden" accept=".md,.markdown,.txt,.text,text/plain,text/markdown"><div class="hint"><span id="readmeMeta"></span> · Import a .md or .txt file, or write it here. Saved automatically in this browser.</div></div>
+        </div></details>
+      </div>
+
+      <p class="sec">More</p>
+      <div class="sg">
+        <div><button id="btnHelp" class="btn ghost sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-info"/></svg>How to use</button></div>
+        <div><button id="btnWipe" class="btn danger sm" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg>Clear saved data</button></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn primary" data-close="mSettings" type="button">Back to uploader</button></div>
+  </div>
+</div>
+
+<!-- MODAL: repository manager -->
+<div class="ov" id="mManage" role="dialog" aria-modal="true" aria-labelledby="tMg">
+  <div class="md wide">
+    <div class="mh"><button class="ibtn bare" id="mgBack" type="button" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
+      <h3 id="tMg">Repository manager</h3>
+      <button class="ibtn bare" id="mgRefresh" type="button" aria-label="Refresh"><svg class="ic" viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button></div>
+    <div class="mb">
+      <div id="mgScope" class="res warn hidden" style="margin:0 0 12px"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg><span>Your token is missing: <b id="mgMiss"></b>. Deleting repositories and full control need these permissions. <a id="mgTokLnk" href="#" target="_blank" rel="noopener noreferrer">Create a new token with all permissions</a>, then add it in Settings → Add another account.</span></div>
+      <div id="mgTop"></div>
+      <div class="fld hidden" id="mgBrF"><label class="lbl" for="mgBranch">Branch</label><select id="mgBranch" class="inp"></select></div>
+      <div class="mg-bar mg-search-bar"><input id="mgSearch" class="inp" type="search" placeholder="Search…" autocomplete="off" aria-label="Search"><div class="mg-sort-wrap"><button id="mgSortBtn" class="btn ghost sm mg-sort-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mgSortMenu" title="Sort items"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg><span id="mgSortLbl">Newest</span><svg class="ic sm mg-sort-chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button><div id="mgSortMenu" class="mg-sort-menu hidden" role="menu" aria-label="Sort options"></div></div></div>
+      <div id="mgList"></div>
+    </div>
+    <div class="mf stack hidden" id="mgFoot"><button id="mgSelAll" class="btn ghost hidden" type="button">Select all</button><button id="mgRen" class="btn ghost" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-edit"/></svg>Rename</button><button id="mgDel" class="btn danger solid" type="button"></button></div>
+  </div>
+</div>
+
+<!-- MODAL: repository settings -->
+<div class="ov" id="mRepoSet" role="dialog" aria-modal="true" aria-labelledby="tRs">
+  <div class="md">
+    <div class="mh"><h3 id="tRs"><svg class="ic" viewBox="0 0 24 24"><use href="#i-gear"/></svg>Repository settings</h3>
+      <button class="ibtn bare" data-close="mRepoSet" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div class="fld"><label class="lbl" for="rsName">Repository name</label><input id="rsName" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="fld"><label class="lbl" for="rsDesc">Description <i>(optional)</i></label><input id="rsDesc" class="inp" maxlength="350" autocomplete="off"></div>
+      <div class="fld"><label class="lbl" for="rsVis">Visibility</label><select id="rsVis" class="inp"><option value="private" data-icon="lock">Private — only you</option><option value="public" data-icon="globe">Public — anyone can see it</option></select></div>
+      <div class="fld"><label class="lbl" for="rsDef">Default branch</label><select id="rsDef" class="inp"></select></div>
+      <label class="switch"><input type="checkbox" id="rsArc"><span><b>Archive repository</b><em>Makes it read-only. You can unarchive it any time.</em></span></label>
+      <p class="sec" style="margin-top:20px">Branches</p>
+      <div class="fld"><label class="lbl" for="rsNewBr">New branch <i>(from the default branch)</i></label><input id="rsNewBr" class="inp" placeholder="feature-x" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <button id="rsMkBr" class="btn ghost sm block" type="button" style="margin:-4px 0 16px"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-branch"/></svg>Create branch</button>
+      <div class="fld"><label class="lbl" for="rsDelBr">Delete a branch</label><select id="rsDelBr" class="inp"></select></div>
+      <button id="rsRmBr" class="btn danger sm block" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg>Delete branch</button>
+      <p class="sec" style="margin-top:22px">Danger zone</p>
+      <button id="rsDel" class="btn danger block" type="button"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>Delete this repository</button>
+    </div>
+    <div class="mf stack"><button class="btn ghost" data-close="mRepoSet" type="button">Cancel</button><button id="rsSave" class="btn primary" type="button">Save changes</button></div>
+  </div>
+</div>
+
+<!-- MODAL: prompt (rename / new file) -->
+<div class="ov" id="mPrompt" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="md">
+    <div class="mh"><h3 id="pTitle">Rename</h3><button class="ibtn bare" data-close="mPrompt" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div class="fld"><label class="lbl" for="pA" id="pALbl"></label><input id="pA" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="fld hidden" id="pBF"><label class="lbl" for="pB" id="pBLbl"></label><textarea id="pB" class="inp" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+      <div id="pErr" class="res warn hidden"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg><span id="pErrTxt"></span></div>
+    </div>
+    <div class="mf stack"><button class="btn ghost" data-close="mPrompt" type="button">Cancel</button><button id="pOk" class="btn primary" type="button">Save</button></div>
+  </div>
+</div>
+
+<!-- MODAL: how to use -->
+<div class="ov" id="mHelp" role="dialog" aria-modal="true" aria-labelledby="tHelp">
+  <div class="md wide">
+    <div class="mh"><h3 id="tHelp"><svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg>How to use</h3>
+      <button class="ibtn bare" data-close="mHelp" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div class="how"><i>1</i><div><b>Connect GitHub</b><p>Tap “Sign in &amp; connect”, sign in to GitHub, then <a href="https://github.com/settings/tokens/new?scopes=repo,delete_repo,workflow&amp;description=GitHub%20Uploader" target="_blank" rel="noopener noreferrer">generate a token</a> with the “repo” scope. Paste it and tap “Verify”. It is remembered on this device automatically. Not sure how? See “Get your GitHub token” at the bottom.</p></div></div>
+      <div class="how"><i>2</i><div><b>Choose a repository</b><p>Pick one from your list (or type username and name), set the branch and an optional target folder such as <code>assets/uploads</code>, then tap “Save &amp; continue”. No repository yet? Use “Create new repository”.</p></div></div>
+      <div class="how"><i>3</i><div><b>Select what to upload</b><p>Choose Files, a Folder or a ZIP (or drag &amp; drop on desktop). Folder paths are kept. If a folder or ZIP has a single top-level folder, choose whether to keep or remove it.</p></div></div>
+      <div class="how"><i>4</i><div><b>Review</b><p>“Review &amp; Push” shows the final tree, full paths and a folder browser. Remove files with the X button, edit the commit message, and fix any name clashes. Files over 100 MB are skipped.</p></div></div>
+      <div class="how"><i>5</i><div><b>Push</b><p>Everything is sent as one commit. Keep the tab open until it finishes. If something fails, tap Retry and it resumes.</p></div></div>
+      <div class="how"><i>6</i><div><b>Custom README</b><p>In Settings → Uploads, write your README.md once; it saves automatically. While “Include my README in uploads” is on, it is added to every push and used when you create a repository with “Add a README”, so no default README is made. You can switch it off per push in the Review screen. A README.md in your own selection always wins.</p></div></div>
+      <div class="how"><i>7</i><div><b>Good to know</b><p>Junk files (.DS_Store, Thumbs.db) are skipped by default. “Sign out” or “Clear saved data” removes your token from this browser. Your token is only ever sent to GitHub.</p></div></div>
+      <div class="how"><i>8</i><div><b>Manage repositories &amp; files</b><p>Tap “Manage repositories &amp; files”. Tick repositories (or Select all) and delete them, open one to browse its files and folders, tick and delete files, rename or move anything, create files and branches, or change a repository’s name, visibility and archive state. Every delete asks you to confirm first. This needs a token with the repo, delete_repo and workflow permissions.</p></div></div>
+      <p class="sec" style="margin-top:22px">Get your GitHub token</p>
+      <p class="tok-p">A personal access token is a long password-like code that lets this app upload to your repositories for you. It is free, takes about a minute, and you only need to do it once.</p>
+      <ol class="tok">
+        <li><span>Sign in to <b>github.com</b> in your browser (or tap “Open GitHub &amp; create key” in the connect dialog).</span></li>
+        <li><span>Tap your <b>profile picture</b> (top right) → <b>Settings</b>.</span></li>
+        <li><span>Scroll to the very bottom of the left menu and open <b>Developer settings</b>.</span></li>
+        <li><span>Open <b>Personal access tokens</b> → <b>Tokens (classic)</b>.</span></li>
+        <li><span>Tap <b>Generate new token</b> → <b>Generate new token (classic)</b>. GitHub may ask for your password.</span></li>
+        <li><span>Give it a name in <b>Note</b> (for example “GitHub Uploader”) and choose an <b>Expiration</b>. “No expiration” means you never have to repeat this.</span></li>
+        <li><span>Under <b>Select scopes</b>, tick <b>repo</b> (it selects all the boxes under it), <b>delete_repo</b> (to delete repositories) and <b>workflow</b>. Together they give this app full control of your repositories.</span></li>
+        <li><span>Scroll down and tap <b>Generate token</b>.</span></li>
+        <li><span><b>Copy the token now</b> (it starts with <code>ghp_</code>). GitHub shows it only once. Paste it into the token field of this app and tap “Verify &amp; add account”.</span></li>
+      </ol>
+      <div class="res info" style="margin-bottom:10px"><svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg><span>Shortcut: the “Open GitHub &amp; create key” button in the connect dialog opens this page with the repo, delete_repo and workflow scopes already ticked. Just add a name, scroll down and tap Generate token.</span></div>
+      <div class="res warn" style="margin-bottom:10px"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg><span>Treat your token like a password. Never share it or post it publicly. If it leaks or stops working (“Invalid or expired token”), delete it in GitHub and generate a new one.</span></div>
+      <p class="tok-p">Using an organization’s repository with single sign-on? After generating, tap <b style="color:var(--t1)">Configure SSO</b> next to the token and <b style="color:var(--t1)">Authorize</b> the organization. Prefer fine-grained tokens? Give them access to the repository with <b style="color:var(--t1)">Contents: Read and write</b> (and <b style="color:var(--t1)">Administration: Read and write</b> if you want to create repositories here).</p>
+    </div>
+    <div class="mf"><button class="btn primary" data-close="mHelp" type="button">Got it</button></div>
+  </div>
+</div>
+
+<!-- MODAL: credits -->
+<div class="ov" id="mCredits" role="dialog" aria-modal="true" aria-labelledby="tCredits">
+  <div class="md">
+    <div class="mh"><h3 id="tCredits"><svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg>Credits</h3>
+      <button class="ibtn bare" data-close="mCredits" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#F58529"/><stop offset="38%" stop-color="#DD2A7B"/><stop offset="70%" stop-color="#8134AF"/><stop offset="100%" stop-color="#515BD4"/></linearGradient></defs></svg>
+      <div class="cr">
+        <div class="cr-logo"><svg class="ic fill" viewBox="0 0 24 24"><use href="#i-github"/></svg></div>
+        <h4>GitHub Uploader</h4>
+        <div class="cr-bar"></div>
+        <div class="cr-row"><span class="cr-chip"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-phone"/></svg></span><span><b>GitHub Uploader</b> pushes files, folders and ZIPs to any <b>GitHub</b> repository in a few taps.</span></div>
+        <div class="cr-row"><span class="cr-chip"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-user"/></svg></span><span>Developed by <b>Tzerone - Tarhit</b></span></div>
+        <div class="cr-about"><h5>About GitHub Uploader</h5><p>Connect your GitHub account, pick files, whole folders or ZIP archives, review them, and push everything in one commit with your original folder structure kept intact. Everything runs in your browser, and your token never leaves your device except to talk to GitHub.</p></div>
+        <div class="cr-bar"></div>
+        <nav class="cr-soc" aria-label="Social media">
+          <a class="fb" href="https://www.facebook.com/share/1JNygDgz3Z/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24"><use href="#i-fb"/></svg></a>
+          <a class="ig" href="https://www.instagram.com/tzerone01" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24"><use href="#i-ig"/></svg></a>
+          <a class="yt" href="https://youtube.com/@tzerone01" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24"><use href="#i-yt"/></svg></a>
+          <a class="tg" href="https://t.me/tzeron01" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24"><use href="#i-tg"/></svg></a>
+        </nav>
+        <p class="cr-copy">© GitHub Uploader - Tzerone</p>
+      </div>
+    </div>
+    <div class="mf"><button class="btn primary" data-close="mCredits" type="button">Done</button></div>
+  </div>
+</div>
+
+<!-- MODAL: create repository -->
+<div class="ov" id="mCreate" role="dialog" aria-modal="true" aria-labelledby="tCreate">
+  <div class="md">
+    <div class="mh"><h3 id="tCreate"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg>New repository</h3>
+      <button class="ibtn bare" data-close="mCreate" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div class="fld"><label class="lbl" for="inNewName">Repository name</label><input id="inNewName" class="inp" placeholder="my-new-project" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="fld"><label class="lbl" for="inNewDesc">Description <i>(optional)</i></label><input id="inNewDesc" class="inp" placeholder="What is this project?" autocomplete="off"></div>
+      <div class="fld"><label class="lbl" for="selVis">Visibility</label>
+        <select id="selVis" class="inp"><option value="private" data-icon="lock" data-badge="private">Private — only you</option><option value="public" data-icon="globe" data-badge="public">Public — anyone can see it</option></select></div>
+      <label class="switch" style="margin-top:0"><input type="checkbox" id="chkNewReadme"><span><b>Add a README</b><em id="newReadmeNote">Creates the first commit so the branch exists right away.</em></span></label>
+      <div id="newErr" class="res warn hidden"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg><span id="newErrTxt"></span></div>
+    </div>
+    <div class="mf stack">
+      <button class="btn ghost" data-close="mCreate" type="button">Cancel</button>
+      <button id="btnCreate" class="btn primary" type="button">Create repository</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: preview -->
+<div class="ov" id="mPreview" role="dialog" aria-modal="true" aria-labelledby="tPrev">
+  <div class="md wide">
+    <div class="mh"><h3 id="tPrev"><svg class="ic fill" viewBox="0 0 24 24"><use href="#i-push"/></svg>Review upload</h3>
+      <button class="ibtn bare" data-close="mPreview" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div class="stats">
+        <span><b id="pvCount">0</b> files · <b id="pvSize">0 KB</b></span>
+        <div class="adds">
+          <button class="btn ghost sm" id="addFile" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>File</button>
+          <button class="btn ghost sm" id="addFolder" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Folder</button>
+          <button class="btn ghost sm" id="addZip" type="button"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>ZIP</button>
+        </div>
+      </div>
+      <div id="pvSources" class="srcs" aria-label="Upload sources and structure options"></div>
+      <div class="vtabs" id="pvTabs" role="tablist" aria-label="Preview view">
+        <button class="vt on" type="button" role="tab" data-pv="tree">Tree</button>
+        <button class="vt" type="button" role="tab" data-pv="paths">Full paths</button>
+        <button class="vt" type="button" role="tab" data-pv="browse">Browse</button>
+        <span class="grow"></span>
+        <button class="btn ghost sm" id="pvExpand" type="button">Collapse all</button>
+      </div>
+      <input id="pvSearch" class="inp search hidden" type="search" placeholder="Search all selected files…" autocomplete="off">
+      <div id="pvTreeNav" class="tree-nav hidden" aria-label="Upload preview folder navigation"></div>
+      <div id="pvTree" class="rows" aria-label="Final folder tree"></div>
+      <div id="pvList" class="rows hidden"></div>
+      <div id="pvIssues"></div>
+      <div id="pvWarn" class="res warn hidden" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg><span>Files over GitHub's 100 MB limit will be skipped.</span></div>
+      <div id="pvBig" class="res warn hidden" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg><span id="pvBigTxt">Large file — may be slow or fail on mobile; consider Git LFS.</span></div>
+      <label class="switch hidden" id="pvReadmeRow"><input type="checkbox" id="chkReadmeUp"><span><b>Include my saved README.md</b><em id="pvReadmeNote"></em></span></label>
+      <div class="fld" style="margin-top:16px;margin-bottom:0">
+        <label class="lbl" for="inMsg"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-commit"/></svg>Commit message</label>
+        <input id="inMsg" class="inp" placeholder="Upload via GitHub Uploader" autocomplete="off">
+      </div>
+      <div class="dest"><svg class="ic sm" viewBox="0 0 24 24"><use href="#i-folder"/></svg><span>Destination: <b id="pvDest">repo root</b></span></div>
+    </div>
+    <div class="mf stack">
+      <button class="btn ghost" data-close="mPreview" type="button">Cancel</button>
+      <button id="btnPush" class="btn primary" type="button"><svg class="ic fill sm" viewBox="0 0 24 24"><use href="#i-push"/></svg>Push to GitHub</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: progress -->
+<div class="ov" id="mProg" role="dialog" aria-modal="true" aria-labelledby="tProg">
+  <div class="md">
+    <div class="mh"><h3 id="tProg"><svg class="ic spin" viewBox="0 0 24 24"><use href="#i-spinner"/></svg>Uploading…</h3></div>
+    <div class="mb">
+      <div class="prog-ring" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#5eead4"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rf" id="progRing" cx="60" cy="60" r="52"/></svg>
+        <div class="prog-num"><b id="progPct">0</b><span>%</span></div>
+      </div>
+      <p id="progTxt" class="prog-txt" aria-live="polite">Preparing…</p>
+      <div class="prog-stats"><span id="progSpeed">Speed: —</span><span id="progEta">Calculating time…</span></div>
+      <div class="track"><div class="pfill" id="progFill"></div></div>
+      <div class="prog-line"><span>You can switch to other apps — the upload keeps running. Don’t close the browser.</span></div>
+      <div id="progList" class="list rows" style="max-height:28vh"></div>
+      <button id="btnCancelPush" class="btn danger sm block" type="button" style="margin-top:12px">Cancel upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: success -->
+<div class="ov" id="mOk" role="dialog" aria-modal="true" aria-labelledby="tOk">
+  <div class="md">
+    <div class="mh"><h3 id="tOk">Done</h3>
+      <button class="ibtn bare" data-close="mOk" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb center">
+      <svg class="ok-anim" viewBox="0 0 84 84" aria-hidden="true"><circle class="c" cx="42" cy="42" r="36"/><path class="k" d="M26 43l12 12 21-24"/></svg>
+      <p class="lead">Upload complete!</p>
+      <p class="mute" id="okTxt">Your commit has been created.</p>
+    </div>
+    <div class="mf" style="flex-direction:column">
+      <a id="okCommit" href="#" target="_blank" rel="noopener noreferrer" class="btn primary block">View commit <svg class="ic sm" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a>
+      <a id="okRepo" href="#" target="_blank" rel="noopener noreferrer" class="btn ghost block">Open repository <svg class="ic sm" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: error -->
+<div class="ov" id="mErr" role="alertdialog" aria-modal="true" aria-labelledby="tErr">
+  <div class="md">
+    <div class="mh"><h3 id="tErr">Something went wrong</h3>
+      <button class="ibtn bare" data-close="mErr" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="mb center">
+      <div class="big-ic err"><svg class="ic" viewBox="0 0 24 24"><use href="#i-alert"/></svg></div>
+      <p class="mute" id="errTxt" style="white-space:pre-wrap;word-break:break-word"></p>
+      <button id="btnCopyErr" class="btn ghost sm" type="button" style="margin-top:12px">Copy details</button>
+    </div>
+    <div class="mf stack">
+      <button class="btn ghost" data-close="mErr" type="button">Close</button>
+      <button id="btnRetry" class="btn primary hidden" type="button">Retry</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: notification permission (asked when you press Push) -->
+<div class="ov" id="mNotif" role="dialog" aria-modal="true" aria-labelledby="tNotif">
+  <div class="md">
+    <div class="mb center" style="padding-top:26px">
+      <div class="big-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bell"/></svg></div>
+      <h3 id="tNotif" style="margin:0 0 6px;font-size:20px;font-weight:800">Get notified when it’s done</h3>
+      <p class="mute" style="margin:0 0 16px">Allow notifications and we’ll alert you the moment your upload finishes, even if you’ve switched to another app.</p>
+      <div class="nprev"><span class="nlogo"><img src="assets/svg/brand-logo.svg" width="28" height="30" alt=""></span><div><small>GitHub Uploader · now</small><b>Upload complete</b><span>12 files pushed to you/my-repo (main)</span></div></div>
+      <ul class="nlist">
+        <li><svg class="ic" viewBox="0 0 24 24"><use href="#i-tick"/></svg><span>One alert when the push finishes, or if it fails.</span></li>
+        <li><svg class="ic" viewBox="0 0 24 24"><use href="#i-tick"/></svg><span>Tap it to jump straight back to the app.</span></li>
+        <li><svg class="ic" viewBox="0 0 24 24"><use href="#i-tick"/></svg><span>Turn off any time in Settings.</span></li>
+      </ul>
+    </div>
+    <div class="mf" style="flex-direction:column">
+      <button id="nfYes" class="btn primary block" type="button">Turn on notifications</button>
+      <button id="nfNo" class="btn ghost block" type="button">Not now</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: confirm -->
+<div class="ov" id="mConfirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="md">
+    <div class="mb center" style="padding-top:22px">
+      <div class="big-ic err"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg></div>
+      <p class="lead" id="cTitle">Are you sure?</p>
+      <p class="mute" id="cText"></p>
+      <div class="fld hidden" id="cTypeBox" style="margin:14px 0 0;text-align:left"><label class="lbl" for="cType">Type <b id="cWord" style="color:var(--t1)"></b> to confirm</label><input id="cType" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    </div>
+    <div class="mf stack">
+      <button class="btn ghost" id="cNo" type="button">Cancel</button>
+      <button class="btn danger solid" id="cYes" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
