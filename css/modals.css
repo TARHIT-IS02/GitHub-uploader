@@ -268,3 +268,20 @@
   border: 1px solid var(--line2);
   display: inline-block;
 }
+
+.ctype-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.ccopy-btn {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  gap: 5px;
+  flex: 0 0 auto;
+}
