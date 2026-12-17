@@ -741,11 +741,13 @@ export function initUI() {
         } catch (_) {}
       }
       if (ok) {
-        const lbl = cCopy.querySelector('span');
-        if (lbl) {
-          lbl.textContent = 'Copied';
-          setTimeout(() => { lbl.textContent = 'Copy'; }, 1500);
-        }
+        const use = cCopy.querySelector('use');
+        cCopy.classList.add('copied');
+        if (use) use.setAttribute('href', '#i-check');
+        setTimeout(() => {
+          cCopy.classList.remove('copied');
+          if (use) use.setAttribute('href', '#i-copy');
+        }, 1500);
         toast(`Copied “${txt}”`);
       } else {
         toast('Could not copy automatically.', 'err');

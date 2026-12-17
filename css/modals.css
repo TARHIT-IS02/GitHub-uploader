@@ -258,10 +258,8 @@
 }
 
 #cWord {
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
-  cursor: text;
+  -webkit-user-select: none;
+  user-select: none;
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--s3);
@@ -273,15 +271,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: nowrap;
+}
+.ctype-row .lbl {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ccopy-btn {
-  min-height: 30px;
-  height: 30px;
-  padding: 0 10px;
-  font-size: 12px;
-  gap: 5px;
-  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+}
+.ccopy-btn.copied {
+  border-color: var(--accent);
+  color: var(--accent);
 }
