@@ -1,0 +1,145 @@
+/* ==========================================================================
+   16. REPOSITORY MANAGER
+   ========================================================================== */
+.mg-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.mg-bar .inp { height: 44px; flex: 1; min-width: 0; }
+#mgList { display: flex; flex-direction: column; gap: 6px; }
+#mgList > .row { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+.mrow { cursor: pointer; transition: border-color .2s, background-color .2s; }
+.mrow.sel { border-color: var(--accent); background: var(--accent-bg); }
+.mrow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 650; }
+.ck {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 8px;
+  border: 2px solid var(--line2);
+  background: var(--s1);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  cursor: pointer;
+  padding: 0;
+  margin: 0 -2px 0 -4px;
+  position: relative;
+  transition: background-color .15s, border-color .15s;
+}
+.ck::after { content: ""; position: absolute; inset: -12px; }
+.ck.on { background: var(--accent); border-color: var(--accent); color: #06201c; }
+.row .ck .ic { color: inherit; width: 14px; height: 14px; stroke-width: 3; }
+.bdg { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--s3); color: var(--t2); letter-spacing: .04em; text-transform: uppercase; flex: 0 0 auto; }
+.bdg.priv { color: var(--warn); background: var(--warn-bg); }
+.bdg.arc { color: var(--danger); background: var(--danger-bg); }
+#mgScope a { color: inherit; text-decoration: underline; font-weight: 700; }
+#mgFoot .btn { flex: 1; }
+
+.mrow .mg-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mrow .mg-info .nm {
+  flex: none;
+  display: block;
+}
+.mrow .mg-dt {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--t3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mrow .mg-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.mg-sort-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+.mg-sort-btn {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 11px;
+  gap: 5px;
+  font-size: 13px;
+}
+.mg-sort-btn .mg-sort-chev {
+  width: 14px;
+  height: 14px;
+  transition: transform .18s var(--ease);
+}
+.mg-sort-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--t1);
+}
+.mg-sort-btn[aria-expanded="true"] .mg-sort-chev {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.mg-sort-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 160;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--s1);
+  border: 1px solid var(--line2);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .72);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: tin .14s ease-out;
+}
+.mg-sort-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--t2);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+.mg-sort-opt span { flex: 1; }
+.mg-sort-opt .ic {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+  opacity: 0;
+  flex: 0 0 15px;
+}
+.mg-sort-opt.on {
+  background: var(--accent-bg);
+  border-color: var(--accent-ring);
+  color: var(--t1);
+}
+.mg-sort-opt.on .ic { opacity: 1; }
+@media (hover:hover) {
+  .mg-sort-opt:not(.on):hover {
+    background: var(--s3);
+    color: var(--t1);
+  }
+}
+@media (max-width:440px) {
+  .mg-bar .inp { flex: 1 1 100%; }
+  .mg-sort-wrap { flex: 1 1 auto; }
+  .mg-sort-btn { width: 100%; }
+  .mg-sort-menu { left: 0; right: auto; min-width: 220px; }
+  #mgAll { flex: 1 1 auto; }
+}
