@@ -486,13 +486,34 @@ async function mgDelFiles(keys) {
   }
 
   mg.busyOp = true;
-  toast('Deleting…', 'info', { sticky: true });
+  toast(hit.length > 1 ? `Deleting ${plural(hit.length, 'file')}…` : 'Deleting…', 'info', { sticky: true });
   try {
-    if (deletingAll) {
+    if (deletingAll && hit.length > 1) {
+      // Remove N-1 files in ONE instant commit (GitHub rejects creating an empty tree via Git Trees API),
+      // then remove the very last file with a single Contents API DELETE so the repo stays intact.
+      const keepLast = hit[0];
+      const bulk = hit.slice(1);
+      try {
+        await mgCommit(
+          bulk.map(x => ({ path: x.path, mode: x.mode, type: x.type, sha: null })),
+          `Delete ${one ? keys[0] : keys.length + ' items'} via GitHub Uploader`
+        );
+        await deleteViaContents([keepLast]);
+      } catch (e) {
+        if (e && (e.status === 422 || e.status === 409)) {
+          await deleteViaContents(hit);
+        } else {
+          throw e;
+        }
+      }
+    } else if (deletingAll) {
       await deleteViaContents(hit);
     } else {
       try {
-        await mgCommit(hit.map(x => ({ path: x.path, mode: x.mode, type: x.type, sha: null })), `Delete ${one ? keys[0] : keys.length + ' items'} via GitHub Uploader`);
+        await mgCommit(
+          hit.map(x => ({ path: x.path, mode: x.mode, type: x.type, sha: null })),
+          `Delete ${one ? keys[0] : keys.length + ' items'} via GitHub Uploader`
+        );
       } catch (e) {
         if (e && (e.status === 422 || e.status === 409 || hit.length <= 15)) {
           await deleteViaContents(hit);

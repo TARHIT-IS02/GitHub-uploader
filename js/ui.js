@@ -715,6 +715,18 @@ export function initUI() {
   $('cYes').addEventListener('click', () => { settleConfirm(true); closeModal('mConfirm'); });
   $('cNo').addEventListener('click', () => closeModal('mConfirm'));
   $('cType').addEventListener('input', e => { $('cYes').disabled = e.target.value.trim() !== $('cWord').textContent; });
+  const cWord = $('cWord');
+  if (cWord) {
+    cWord.addEventListener('dblclick', e => {
+      e.preventDefault();
+      const sel = window.getSelection();
+      if (!sel) return;
+      const range = document.createRange();
+      range.selectNodeContents(cWord);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  }
 
   const promptOk = () => {
     const a = $('pA').value.trim();

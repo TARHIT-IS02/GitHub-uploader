@@ -256,3 +256,15 @@
   .cr-soc a:hover { color: var(--b); transform: translateY(-2px); }
   .cr-soc .ig:hover svg { fill: url(#igGrad); }
 }
+
+#cWord {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  cursor: text;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--s3);
+  border: 1px solid var(--line2);
+  display: inline-block;
+}
